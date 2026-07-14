@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Development Almanac &mdash; HDI Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="brand"><span class="no">Vol. I</span>The Development Almanac</div>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('predict') }}">Predict HDI</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Machine Learning &middot; Human Development Index</span>
+    <h1>Estimate a nation's HDI from three numbers.</h1>
+    <p class="lede">
+      A Linear Regression model, trained on life expectancy, schooling, and income data
+      across {{ metadata.n_countries }} countries, reconstructs the Human Development Index
+      &mdash; the UN's composite measure of health, education, and living standards &mdash;
+      from just the raw indicators beneath it.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="{{ url_for('predict') }}">Run a prediction &rarr;</a>
+      <a class="btn" href="#pipeline">See the pipeline</a>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>HDI development bands</span><span>0.0 &ndash; 1.0</span></div>
+      <div class="gauge-track"></div>
+      <div class="gauge-scale">
+        <span>Low</span><span>Medium</span><span>High</span><span>Very High</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="stat-strip">
+      <div class="stat">
+        <span class="num">R&sup2; {{ "%.3f"|format(metadata.r2_score) }}</span>
+        <span class="label">Model fit</span>
+      </div>
+      <div class="stat">
+        <span class="num">{{ "%.3f"|format(metadata.mae) }}</span>
+        <span class="label">Mean abs. error</span>
+      </div>
+      <div class="stat">
+        <span class="num">{{ "%.3f"|format(metadata.rmse) }}</span>
+        <span class="label">RMSE</span>
+      </div>
+      <div class="stat">
+        <span class="num">3</span>
+        <span class="label">Predictors used</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pipeline">
+    <h2><span class="idx">01</span> How this was built</h2>
+    <ol class="pipeline">
+      <li><span class="step-no">Stage 1</span><span class="step-name">Collect &amp; clean HDI dataset</span></li>
+      <li><span class="step-no">Stage 2</span><span class="step-name">Exploratory data analysis</span></li>
+      <li><span class="step-no">Stage 3</span><span class="step-name">Fill nulls, encode, split</span></li>
+      <li><span class="step-no">Stage 4</span><span class="step-name">Train Linear Regression</span></li>
+      <li><span class="step-no">Stage 5</span><span class="step-name">Serialize model with pickle</span></li>
+      <li><span class="step-no">Stage 6</span><span class="step-name">Serve via this Flask app</span></li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2><span class="idx">02</span> What the data shows</h2>
+    <div class="figure-grid">
+      <figure>
+        <img src="{{ url_for('static', filename='images/distributions.png') }}" alt="Distribution plots of life expectancy, schooling, GNI, and HDI">
+        <figcaption>Fig. 1 &mdash; Distributions of the four core indicators.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename='images/strip_plot.png') }}" alt="Strip plot of GNI per capita across HDI bands">
+        <figcaption>Fig. 2 &mdash; GNI per capita spread across development bands.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename='images/heatmap.png') }}" alt="Correlation heatmap of HDI indicators">
+        <figcaption>Fig. 3 &mdash; Correlation matrix of all indicators.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename='images/scatter_plots.png') }}" alt="Scatter plots of each indicator against HDI score">
+        <figcaption>Fig. 4 &mdash; Each predictor plotted against HDI score.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="idx">03</span> Try it yourself</h2>
+    <p style="max-width: 62ch; color: var(--text-muted);">
+      Enter a life expectancy, mean years of schooling, and GNI per capita, and the model
+      will estimate the resulting HDI score along with its development band.
+    </p>
+    <p><a class="btn primary" href="{{ url_for('predict') }}">Go to the predictor &rarr;</a></p>
+  </section>
+
+  <footer>HDI Predictor &mdash; Flask + scikit-learn demo project &middot; Educational use</footer>
+
+</body>
+</html>
